@@ -17,6 +17,7 @@ function detectLabel(v){
 }
 input.addEventListener('input',()=>{badge.textContent=detectLabel(input.value);});
 $('#clearBtn').addEventListener('click',()=>{input.value='';badge.textContent='Link';input.focus();});
+$('#sampleBtn').addEventListener('click',()=>{input.value='https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';badge.textContent=detectLabel(input.value);$('#processForm').requestSubmit();});
 $('#pasteBtn').addEventListener('click',async()=>{
   try{const t=await navigator.clipboard.readText();if(t){input.value=t.trim();badge.textContent=detectLabel(input.value);showToast('Link pasted');}else showToast('Clipboard is empty',true);}
   catch{showToast('Clipboard access blocked. Long-press and paste manually.',true);input.focus();}
