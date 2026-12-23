@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipNova — Your Favorite Videos, One Click Away</title>
+<meta name="description" content="ClipNova processes supported social media links through one simple, fast, beautifully designed platform. Authorized methods only: real YouTube metadata via official oEmbed and downloads for direct creator-provided media files.">
+<meta property="og:title" content="ClipNova — Your Favorite Videos, One Click Away">
+<meta property="og:description" content="One simple, fast, premium platform for supported social media links. Authorized methods only, no fake download buttons.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070b1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='.55' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<header class="nav glass">
+  <a class="logo" href="#home" aria-label="ClipNova home"><span class="logo-mark" aria-hidden="true">▶</span><span>Clip<span class="grad">Nova</span></span></a>
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  <nav class="nav-links" id="navLinks" aria-label="Main">
+    <a href="#home">Home</a><a href="#platforms">Supported Platforms</a><a href="#how">How It Works</a>
+    <a href="#faq">FAQ</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <button class="theme-btn" id="themeToggle" aria-label="Toggle dark and light theme">◐</button>
+  </nav>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <p class="eyebrow reveal">✦ Premium link processing · Authorized methods only</p>
+    <h1 class="reveal">Your Favorite Videos,<br><span class="grad">One Click Away.</span></h1>
+    <p class="subtitle reveal">Process your supported social media links through one simple, fast, and beautifully designed platform.</p>
+
+    <form class="processor glass reveal" id="processForm" novalidate>
+      <label for="urlInput">Paste a YouTube, Instagram, Facebook, Snapchat, or direct media file link</label>
+      <div class="input-row">
+        <span class="platform-badge" id="platformBadge" aria-live="polite">Link</span>
+        <input id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="Paste your video link here…" aria-describedby="inputHint">
+        <button type="button" class="btn ghost" id="pasteBtn">Paste</button>
+        <button type="button" class="btn ghost" id="clearBtn" aria-label="Clear link">✕</button>
+        <button type="submit" class="btn primary" id="processBtn">Process</button>
+      </div>
+      <p class="hint" id="inputHint">We never ask for your password. Downloads are offered only where an authorized method exists.</p>
+      <div class="platform-icons" aria-hidden="true">
+        <span title="YouTube">▶ YouTube</span><span title="Instagram">◎ Instagram</span>
+        <span title="Facebook">f Facebook</span><span title="Snapchat">👻 Snapchat</span><span>⬇ Direct file</span>
+      </div>
+    </form>
+
+    <div id="resultArea" aria-live="polite"></div>
+
+    <section class="history glass reveal" id="historyBox" hidden>
+      <div class="history-head"><h2>Recent activity</h2><button class="btn ghost small" id="clearHistory">Clear history</button></div>
+      <p class="hint">Saved only in this browser. Nothing is uploaded.</p>
+      <ul id="historyList"></ul>
+    </section>
+  </section>
+
+  <section id="platforms" class="section">
+    <h2 class="reveal">Supported <span class="grad">Platforms</span></h2>
+    <p class="section-sub reveal">Honest capabilities. No fake buttons, ever.</p>
+    <div class="cards">
+      <article class="card glass reveal"><div class="icon yt">▶</div><h3>YouTube</h3>
+        <p>Real title, channel and thumbnail through YouTube’s official oEmbed endpoint.</p>
+        <ul><li>✓ Metadata lookup</li><li>✓ Watch link</li><li class="no">✕ Direct download not permitted via public API</li></ul></article>
+      <article class="card glass reveal"><div class="icon ig">◎</div><h3>Instagram</h3>
+        <p>Link detection and clear guidance. Meta provides no authorized public download API for arbitrary reels or posts.</p>
+        <ul><li>✓ Link validation</li><li class="no">✕ No public download API</li><li>✓ Own-content guidance</li></ul></article>
+      <article class="card glass reveal"><div class="icon fb">f</div><h3>Facebook</h3>
+        <p>Link detection and clear guidance. Meta oEmbed needs app review and returns embeds, not files.</p>
+        <ul><li>✓ Link validation</li><li class="no">✕ No public download API</li><li>✓ Own-content guidance</li></ul></article>
+      <article class="card glass reveal"><div class="icon sc">👻</div><h3>Snapchat</h3>
+        <p>Link detection and clear guidance. Snapchat offers no public media download API.</p>
+        <ul><li>✓ Link validation</li><li class="no">✕ No public download API</li><li>✓ Memories guidance</li></ul></article>
+      <article class="card glass reveal featured"><div class="icon direct">⬇</div><h3>Direct Media Files</h3>
+        <p>Paste a creator-provided .mp4, .webm, .mov or .mp3 link you own or have permission for. This is the real download path.</p>
+        <ul><li>✓ Real format &amp; size check</li><li>✓ Secure expiring download link</li><li>✓ Up to 500 MB</li></ul></article>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <h2 class="reveal">How It <span class="grad">Works</span></h2>
+    <div class="steps">
+      <article class="step glass reveal"><span>1</span><h3>Paste your link</h3><p>ClipNova detects the platform automatically as you type.</p></article>
+      <article class="step glass reveal"><span>2</span><h3>We check authorization</h3><p>Official APIs and creator-provided files only. No login bypass, no DRM bypass.</p></article>
+      <article class="step glass reveal"><span>3</span><h3>Get your result</h3><p>Real metadata, a watch link, honest guidance, or a secure download when authorized.</p></article>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <h2 class="reveal">Frequently Asked <span class="grad">Questions</span></h2>
+    <div class="faq">
+      <details class="glass reveal"><summary>Why is there no YouTube download button?</summary><p>YouTube does not permit direct downloading through an authorized public API. ClipNova loads real metadata via YouTube’s official oEmbed endpoint and links you to watch. For your own uploads, YouTube Studio lets you download your originals.</p></details>
+      <details class="glass reveal"><summary>Can ClipNova download Instagram, Facebook or Snapchat videos?</summary><p>These platforms do not provide an authorized public download API for arbitrary links, so ClipNova explains the limitation instead of faking a button or bypassing login and privacy protections.</p></details>
+      <details class="glass reveal"><summary>What can I actually download here?</summary><p>Direct media file links (.mp4, .webm, .mov, .mp3 and similar) that a creator provided or that you own. ClipNova verifies the real format and size, then gives a secure link that expires in 10 minutes.</p></details>
+      <details class="glass reveal"><summary>Do you need my password?</summary><p>Never. ClipNova does not collect social media passwords, cookies or tokens. Any site asking for them is unsafe.</p></details>
+      <details class="glass reveal"><summary>Is my history private?</summary><p>Recent activity is stored only in your browser (localStorage). Use “Clear history” to delete it instantly.</p></details>
+    </div>
+  </section>
+
+  <section id="about" class="section narrow">
+    <h2 class="reveal">About <span class="grad">ClipNova</span></h2>
+    <div class="glass panel reveal"><p>ClipNova is a premium link-processing platform built on a simple promise: beautiful design, real functionality, and honest limits. Where a platform offers an authorized method, we use it. Where it does not, we tell you clearly instead of pretending.</p></div>
+  </section>
+
+  <section id="contact" class="section narrow">
+    <h2 class="reveal">Contact</h2>
+    <div class="glass panel reveal"><p>Questions, feedback or a rights concern? Email us and we will reply as soon as we can.</p>
+    <p><a class="btn primary inline" href="mailto:hello@example.com">hello@example.com</a></p>
+    <p class="hint">Replace this placeholder address with your real contact email before launch.</p></div>
+  </section>
+
+  <section id="privacy" class="section narrow"><h2 class="reveal">Privacy Policy</h2>
+    <div class="glass panel reveal"><p>ClipNova does not require an account and never collects social media passwords, cookies or tokens. Links you submit are processed to detect the platform and, where authorized, fetch metadata or verify a direct media file. Recent activity history is stored only in your browser and can be cleared at any time. Server logs may record request metadata (time, IP address for rate limiting, status) for security and abuse prevention. We do not sell personal data.</p></div></section>
+
+  <section id="terms" class="section narrow"><h2 class="reveal">Terms of Service</h2>
+    <div class="glass panel reveal"><p>Use ClipNova only for content you own or have permission to download. Do not use it to infringe copyright, bypass access controls, or violate any platform’s terms. ClipNova provides authorized methods only and may refuse links that are private, unsafe, or unsupported. The service is provided “as is” without warranties.</p></div></section>
+
+  <section id="copyright" class="section narrow"><h2 class="reveal">Copyright Policy</h2>
+    <div class="glass panel reveal"><p>Respect creators. Downloading is offered only for direct creator-provided media files and remains your responsibility to use lawfully. If you believe ClipNova is being used to infringe your rights, contact us via the Contact section with the link in question and proof of ownership, and we will investigate promptly.</p></div></section>
+</main>
+
+<footer>
+  <p><strong>ClipNova</strong> · Your Favorite Videos, One Click Away.</p>
+  <nav aria-label="Footer"><a href="#platforms">Platforms</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#copyright">Copyright</a><a href="#contact">Contact</a></nav>
+  <p class="hint">Authorized methods only. ClipNova is not affiliated with YouTube, Instagram, Facebook or Snapchat.</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js" defer></script>
+</body>
+</html>
