@@ -71,10 +71,48 @@ test('Instagram/Facebook/Snapchat: honest limitation, no fake download',async()=
     assert.ok(out.body.result.notice.length>80,u);
   }
 });
-test('unsupported URL rejected',async()=>{
-  const app=createApp({secret:'s'});
+test('unsupported URL rejected (extensionless page is not media)',async()=>{
+  const fetchMock=async()=>({ok:true,status:200,headers:new Headers({'content-type':'text/html','content-length':'100'}),body:null});
+  const app=createApp({fetch:fetchMock,secret:'s',lookup:async()=>[{address:'93.184.216.34',family:4}]});
   const out=await app.processUrl('https://example.com/some/page');
   assert.strictEqual(out.status,422);
+  assert.strictEqual(out.body.error.code,'unsupported_url');
+});
+test('new direct formats detected: mkv, avi, 3gp, flac, aac, opus',()=>{
+  for(const ext of ['mkv','avi','3gp','flac','aac','opus']){
+    const p=detectPlatform(new URL(`https://cdn.example.com/file.${ext}`));
+    assert.strictEqual(p.id,'direct',ext);
+    assert.strictEqual(p.ext,ext,ext);
+    assert.ok(p.format.length>3,ext);
+  }
+});
+test('extensionless link accepted only when server returns video/audio',async()=>{
+  const fetchMock=async()=>({ok:true,status:200,headers:new Headers({'content-type':'video/x-matroska','content-length':'12345'}),body:null});
+  const app=createApp({fetch:fetchMock,secret:'s',lookup:async()=>[{address:'93.184.216.34',family:4}]});
+  const out=await app.processUrl('https://cdn.example.com/watch/abc123');
+  assert.strictEqual(out.status,200,JSON.stringify(out.body));
+  assert.strictEqual(out.body.result.downloadable,true);
+  assert.strictEqual(out.body.result.formats[0].ext,'mkv');
+  assert.strictEqual(out.body.result.formats[0].label,'MKV video');
+  assert.strictEqual(out.body.result.title,'abc123.mkv');
+  assert.strictEqual(out.body.result.formats[0].sizeBytes,12345);
+});
+test('extensionless link rejected for octet-stream and html',async()=>{
+  for(const type of ['application/octet-stream','text/html','application/zip']){
+    const fetchMock=async()=>({ok:true,status:200,headers:new Headers({'content-type':type,'content-length':'10'}),body:null});
+    const app=createApp({fetch:fetchMock,secret:'s',lookup:async()=>[{address:'93.184.216.34',family:4}]});
+    const out=await app.processUrl('https://cdn.example.com/download?id=9');
+    assert.strictEqual(out.status,422,type);
+    assert.strictEqual(out.body.error.code,'unsupported_url',type);
+  }
+});
+test('known platform URLs are never probed as direct media',async()=>{
+  let probed=false;
+  const fetchMock=async()=>{probed=true;return {ok:true,status:200,headers:new Headers({'content-type':'video/mp4'}),body:null};};
+  const app=createApp({fetch:fetchMock,secret:'s',lookup:async()=>[{address:'93.184.216.34',family:4}]});
+  const out=await app.processUrl('https://www.instagram.com/reel/ABC/');
+  assert.strictEqual(out.body.result.downloadable,false);
+  assert.strictEqual(probed,false);
 });
 test('direct media: probe + signed streaming download via local test server',async()=>{
   const payload=Buffer.from('fake-but-real-bytes-for-streaming-test');
@@ -103,6 +141,55 @@ test('direct media: probe + signed streaming download via local test server',asy
     const bad=await fetch(`http://127.0.0.1:${port}/api/download?token=invalid`);
     assert.strictEqual(bad.status,401);
   }finally{server.close();upstream.close();}
+});
+test('download resume: Range forwarded, 206 + content-range, 416 handled, rename keeps extension',async()=>{
+  const payload=Buffer.from('0123456789ABCDEFGHIJ');
+  const upstream=http.createServer((req,res)=>{
+    const range=req.headers.range;
+    if(req.method==='GET'&&range){
+      const m=range.match(/^bytes=(\d*)-(\d*)$/);
+      let start=m[1]?Number(m[1]):payload.length-Number(m[2]);
+      let end=m[1]&&m[2]?Math.min(Number(m[2]),payload.length-1):payload.length-1;
+      if(start>=payload.length){res.writeHead(416,{'content-range':`bytes */${payload.length}`});return res.end();}
+      const slice=payload.subarray(start,end+1);
+      res.writeHead(206,{'content-type':'video/mp4','content-length':slice.length,'content-range':`bytes ${start}-${end}/${payload.length}`,'accept-ranges':'bytes'});
+      return res.end(slice);
+    }
+    res.writeHead(200,{'content-type':'video/mp4','content-length':payload.length,'accept-ranges':'bytes'});
+    res.end(req.method==='HEAD'?undefined:payload);
+  });
+  await new Promise(r=>upstream.listen(0,'127.0.0.1',r));
+  const app=createApp({secret:'s',allowPrivate:true});
+  const server=http.createServer(app.handler);
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const port=server.address().port;
+  try{
+    const data=await (await fetch(`http://127.0.0.1:${port}/api/process`,{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({url:`http://127.0.0.1:${upstream.address().port}/clip.mp4`})})).json();
+    assert.strictEqual(data.ok,true,JSON.stringify(data));
+    const dlUrl=`http://127.0.0.1:${port}${data.result.formats[0].downloadUrl}`;
+    const part=await fetch(dlUrl,{headers:{range:'bytes=5-9'}});
+    assert.strictEqual(part.status,206);
+    assert.strictEqual(part.headers.get('content-range'),`bytes 5-9/${payload.length}`);
+    assert.strictEqual(part.headers.get('accept-ranges'),'bytes');
+    assert.strictEqual(await part.text(),'56789');
+    const suffix=await fetch(dlUrl,{headers:{range:'bytes=-4'}});
+    assert.strictEqual(suffix.status,206);
+    assert.strictEqual(await suffix.text(),'GHIJ');
+    const bad=await fetch(dlUrl,{headers:{range:'bytes=999-1000'}});
+    assert.strictEqual(bad.status,416);
+    assert.strictEqual(bad.headers.get('content-range'),`bytes */${payload.length}`);
+    const renamed=await fetch(`${dlUrl}&filename=${encodeURIComponent('my holiday.mkv')}`);
+    assert.strictEqual(renamed.status,200);
+    assert.ok((renamed.headers.get('content-disposition')||'').includes('my holiday.mp4'));
+    await renamed.arrayBuffer();
+  }finally{server.close();upstream.close();}
+});
+test('frontend download UI elements exist in app.js',async()=>{
+  const fs=require('fs');const path=require('path');
+  const js=fs.readFileSync(path.join(__dirname,'..','public','app.js'),'utf8');
+  for(const needle of ['dlName','dlProgress','dlCancel','dlFallback','processAgainBtn','startDownload','cleanDownloadName','expires in','LARGE_BYTES'])
+    assert.ok(js.includes(needle),needle);
 });
 test('direct media: non-media content-type rejected',async()=>{
   const fetchMock=async()=>({ok:true,status:200,headers:new Headers({'content-type':'text/html','content-length':'10'})});

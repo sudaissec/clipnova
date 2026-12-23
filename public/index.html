@@ -40,7 +40,7 @@
         <button type="button" class="btn ghost" id="clearBtn" aria-label="Clear link">✕</button>
         <button type="submit" class="btn primary" id="processBtn">Process</button>
       </div>
-      <p class="hint" id="inputHint">We never ask for your password. The <strong>Download</strong> button appears for direct media file links (.mp4, .webm, .mp3). YouTube, Instagram, Facebook and Snapchat do not permit downloading through an authorized API, so those links show real info and a watch link instead.</p>
+      <p class="hint" id="inputHint">We never ask for your password. The <strong>Download</strong> button appears for direct media file links (.mp4, .webm, .mkv, .mp3, .flac and similar, even without a file extension if the server returns a real video or audio file). YouTube, Instagram, Facebook and Snapchat do not permit downloading through an authorized API, so those links show real info and a watch link instead.</p>
       <button type="button" class="btn ghost small" id="sampleBtn">⬇ Try a sample MP4 download</button>
       <div class="platform-icons" aria-hidden="true">
         <span title="YouTube">▶ YouTube</span><span title="Instagram">◎ Instagram</span>
@@ -74,8 +74,8 @@
         <p>Link detection and clear guidance. Snapchat offers no public media download API.</p>
         <ul><li>✓ Link validation</li><li class="no">✕ No public download API</li><li>✓ Memories guidance</li></ul></article>
       <article class="card glass reveal featured"><div class="icon direct">⬇</div><h3>Direct Media Files</h3>
-        <p>Paste a creator-provided .mp4, .webm, .mov or .mp3 link you own or have permission for. This is the real download path.</p>
-        <ul><li>✓ Real format &amp; size check</li><li>✓ Secure expiring download link</li><li>✓ Up to 500 MB</li></ul></article>
+        <p>Paste a creator-provided media link you own or have permission for: .mp4, .webm, .mkv, .avi, .mov, .mp3, .flac, .aac, .opus and more, even extensionless links that return a real video or audio file. This is the real download path.</p>
+        <ul><li>✓ Real format &amp; size check</li><li>✓ Progress bar, cancel &amp; resume support</li><li>✓ Secure expiring download link</li><li>✓ Up to 500 MB</li></ul></article>
     </div>
   </section>
 
@@ -93,7 +93,7 @@
     <div class="faq">
       <details class="glass reveal"><summary>Why is there no YouTube download button?</summary><p>YouTube does not permit direct downloading through an authorized public API. ClipNova loads real metadata via YouTube’s official oEmbed endpoint and links you to watch. For your own uploads, YouTube Studio lets you download your originals.</p></details>
       <details class="glass reveal"><summary>Can ClipNova download Instagram, Facebook or Snapchat videos?</summary><p>These platforms do not provide an authorized public download API for arbitrary links, so ClipNova explains the limitation instead of faking a button or bypassing login and privacy protections.</p></details>
-      <details class="glass reveal"><summary>What can I actually download here?</summary><p>Direct media file links (.mp4, .webm, .mov, .mp3 and similar) that a creator provided or that you own. ClipNova verifies the real format and size, then gives a secure link that expires in 10 minutes.</p></details>
+      <details class="glass reveal"><summary>What can I actually download here?</summary><p>Direct media file links (.mp4, .webm, .mkv, .avi, .3gp, .mov, .mp3, .flac, .aac, .opus and similar, including extensionless links whose server returns a real video or audio file) that a creator provided or that you own. ClipNova verifies the real format and size, lets you rename the file, shows download progress with cancel and resume support, and gives a secure link that expires in 10 minutes.</p></details>
       <details class="glass reveal"><summary>Do you need my password?</summary><p>Never. ClipNova does not collect social media passwords, cookies or tokens. Any site asking for them is unsafe.</p></details>
       <details class="glass reveal"><summary>Is my history private?</summary><p>Recent activity is stored only in your browser (localStorage). Use “Clear history” to delete it instantly.</p></details>
     </div>
